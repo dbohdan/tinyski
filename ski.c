@@ -1,57 +1,151 @@
-#include <time.h>    //  ski.3d2k.com
-#include <stdio.h>   // By Frank Force
-#include <windows.h> // -+TINY SKI+-
-#include <stdlib.h>  // ..O  \^\  O...
+#include <signal.h>    //  ski.3d2k.com
+#include <stdint.h>    // By Frank Force
+#include <stdio.h>     //  -+TINY SKI+-
+#include <stdlib.h>    // Unoffical port
+#include <sys/ioctl.h> // .O       O....
+#include <termios.h>   // ..O  \^\  O...
+#include <time.h>      // ...O       O..
+#include <unistd.h>    // ....O       O.
+
+#define INPUT_BUF_SIZE 3
+#define KEY_ENTER 1
+#define KEY_LEFT_ARROW 2
+#define KEY_RIGHT_ARROW 4
+
+struct termios old_attr;
+
+void clean_up()
+{
+    // Show the cursor.
+    printf("\033[?25h");
+    tcsetattr(STDIN_FILENO, TCSANOW, &old_attr);
+}
+
+void handle_signal(int sig)
+{
+    exit(0);
+}
+
+uint8_t get_input()
+{
+    uint8_t buf[INPUT_BUF_SIZE];
+    ssize_t bytes = 0;
+
+    if (ioctl(STDIN_FILENO, FIONREAD, &bytes) == -1 || bytes == 0)
+    {
+        return 0;
+    }
+
+    if (bytes > INPUT_BUF_SIZE)
+        bytes = INPUT_BUF_SIZE;
+
+    if (read(STDIN_FILENO, &buf, bytes) <= 0)
+        return 0;
+
+    if (buf[0] == '\n')
+        return KEY_ENTER;
+
+    if (buf[0] == '\033' && buf[1] == '[')
+    {
+        if (buf[2] == 'C')
+            return KEY_RIGHT_ARROW;
+        if (buf[2] == 'D')
+            return KEY_LEFT_ARROW;
+    }
+
+    return 0;
+}
+
+void cursor_absx_rely(int16_t x, int16_t dy)
+{
+    printf("\033[%dA\033[%dG", dy, x + 1);
+}
+
+void cursor_save()
+{
+    printf("\033[s");
+}
+
+void cursor_restore()
+{
+    printf("\033[u");
+}
+
+void sleep_ms(int32_t ms)
+{
+    struct timespec ts = {0, ms * 1000000L};
+    nanosleep(&ts, NULL);
+}
+
 void O(int _)
 {
     while (_--)
         printf("%c", !(rand() % (9)) ? '*' : '.');
 }
+
 int main()
 {
 _:
-    short s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
+    int16_t s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
+    struct termios new_attr;
+
+    tcgetattr(STDIN_FILENO, &old_attr);
+    new_attr = old_attr;
+    new_attr.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &new_attr);
+    setvbuf(stdout, NULL, _IONBF, 0);
+
+    atexit(clean_up);
+    signal(SIGINT, handle_signal);
+    signal(SIGTERM, handle_signal);
+
     while (w--)
         printf("\n");
     srand((int)time(0));
-    while (++w < 12 || 1 [g] >= o && *g < o)
+
+    while (++w < 12 || g[1] >= o && *g < o)
     {
         O(k);
         printf("O");
         for (m = i; m--;)
             printf("%c", w % 100 ? ' ' : '-');
-        CONSOLE_SCREEN_BUFFER_INFO U;
         printf("O");
         O(s - k - i);
         if (w % 10 == 0)
             printf(" %i", w / 10);
-        GetConsoleScreenBufferInfo(GetStdHandle(-11), &U);
-        {
-            COORD i = {o - 1, U.dwCursorPosition.Y - 11};
-            SetConsoleCursorPosition(GetStdHandle(-11), i);
-        }
+        cursor_save();
+        cursor_absx_rely(o - 1, 11);
         printf(". .");
-        SetConsoleCursorPosition(GetStdHandle(-11), U.dwCursorPosition);
+        cursor_restore();
         printf("\n");
-        o += m = (1 & GetKeyState(39) >> 16) - (1 & GetKeyState(37) >> 16);
-        GetConsoleScreenBufferInfo(GetStdHandle(-11), &U);
+
+        uint8_t input = get_input();
+        m = 0;
+        if (input == KEY_LEFT_ARROW)
         {
-            COORD i = {o - 1, U.dwCursorPosition.Y - 11};
-            SetConsoleCursorPosition(GetStdHandle(-11), i);
+            m = -1;
         }
+        else if (input == KEY_RIGHT_ARROW)
+        {
+            m = 1;
+        }
+        o += m;
+
+        cursor_save();
+        cursor_absx_rely(o - 1, 11);
         printf(m ? m < 0 ? "/^/" : "\\^\\" : "|^|");
         *g++ = k;
         *g = i + k;
-        SetConsoleCursorPosition(GetStdHandle(-11), U.dwCursorPosition);
+        cursor_restore();
         h = k < 1 ? 1 : s <= k + i ? -1 : !(rand() % (50)) ? !(rand() % (2)) * 2 - 1 : h;
         k += !(rand() % (2)) * h;
-        Sleep(w < 99 ? 50 - w / 3 : 16);
+        sleep_ms(w < 99 ? 50 - w / 3 : 16);
         !(rand() % (5)) ? e = i < -25 * e * !(rand() % (i - 15)) || 25 < i * e && !(rand() % (35 - i)) ? -e : e,
                           k -= e * (!(rand() % (2)) * k || s < k + i + e), i += e : 1;
         g = a[w % 11];
     }
     printf("\n%g meters!", w * .1 - 1.1);
-    while (!(1 & GetKeyState(13) >> 16))
-        ;
+    while (get_input() != KEY_ENTER)
+        sleep_ms(10);
     goto _;
 }
