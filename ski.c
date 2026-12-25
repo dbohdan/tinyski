@@ -89,15 +89,18 @@ _:
     int16_t s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
     struct termios new_attr;
 
+    atexit(clean_up);
+    signal(SIGINT, handle_signal);
+    signal(SIGTERM, handle_signal);
+
     tcgetattr(STDIN_FILENO, &old_attr);
     new_attr = old_attr;
     new_attr.c_lflag &= ~(ICANON | ECHO);
     tcsetattr(STDIN_FILENO, TCSANOW, &new_attr);
     setvbuf(stdout, NULL, _IONBF, 0);
 
-    atexit(clean_up);
-    signal(SIGINT, handle_signal);
-    signal(SIGTERM, handle_signal);
+    // Hide the cursor.
+    printf("\033[?25l");
 
     while (w--)
         printf("\n");
