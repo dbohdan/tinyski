@@ -1,44 +1,45 @@
-#include <ctime>     //  ski.3d2k.com
-#include <iostream>  // By Frank Force
+#include <time.h>    //  ski.3d2k.com
+#include <stdio.h>   // By Frank Force
 #include <windows.h> // -+TINY SKI+-
+#include <stdlib.h>  // ..O  \^\  O...
 void O(int _)
 {
     while (_--)
-        std::cout << (!(rand() % (9)) ? '*' : '.');
+        printf("%c", !(rand() % (9)) ? '*' : '.');
 }
 int main()
 {
 _:
     short s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
     while (w--)
-        std::cout << '\n';
-    srand(int(time(0)));
+        printf("\n");
+    srand((int)time(0));
     while (++w < 12 || 1 [g] >= o && *g < o)
     {
         O(k);
-        std::cout << 'O';
+        printf("O");
         for (m = i; m--;)
-            std::cout << (w % 100 ? ' ' : '-');
+            printf("%c", w % 100 ? ' ' : '-');
         CONSOLE_SCREEN_BUFFER_INFO U;
-        std::cout << 'O';
+        printf("O");
         O(s - k - i);
         if (w % 10 == 0)
-            std::cout << ' ' << w / 10;
+            printf(" %i", w / 10);
         GetConsoleScreenBufferInfo(GetStdHandle(-11), &U);
         {
             COORD i = {o - 1, U.dwCursorPosition.Y - 11};
             SetConsoleCursorPosition(GetStdHandle(-11), i);
         }
-        std::cout << ". .";
+        printf(". .");
         SetConsoleCursorPosition(GetStdHandle(-11), U.dwCursorPosition);
-        std::cout << '\n';
+        printf("\n");
         o += m = (1 & GetKeyState(39) >> 16) - (1 & GetKeyState(37) >> 16);
         GetConsoleScreenBufferInfo(GetStdHandle(-11), &U);
         {
             COORD i = {o - 1, U.dwCursorPosition.Y - 11};
             SetConsoleCursorPosition(GetStdHandle(-11), i);
         }
-        std::cout << (m ? m < 0 ? "/^/" : "\\^\\" : "|^|");
+        printf(m ? m < 0 ? "/^/" : "\\^\\" : "|^|");
         *g++ = k;
         *g = i + k;
         SetConsoleCursorPosition(GetStdHandle(-11), U.dwCursorPosition);
@@ -49,7 +50,7 @@ _:
                           k -= e * (!(rand() % (2)) * k || s < k + i + e), i += e : 1;
         g = a[w % 11];
     }
-    std::cout << "\n" << w * .1 - 1.1 << " meters!";
+    printf("\n%g meters!", w * .1 - 1.1);
     while (!(1 & GetKeyState(13) >> 16))
         ;
     goto _;
