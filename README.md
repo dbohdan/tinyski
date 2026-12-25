@@ -5,6 +5,8 @@ Read his post ["I'm only making business card sized games now"](https://frankfor
 
 The port is based off the game's last GNU GPLv2 commit, deobfuscated and translated from C++ to C.
 
+Because of a difference in how Unix terminals and Windows console applications handle inputs, the port is less resposive.
+
 ## Screenshot
 
 ```none

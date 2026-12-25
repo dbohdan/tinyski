@@ -7,10 +7,10 @@
 #include <time.h>      // ...O       O..
 #include <unistd.h>    // ....O       O.
 
-#define INPUT_BUF_SIZE 3
-#define KEY_ENTER 1
-#define KEY_LEFT_ARROW 2
-#define KEY_RIGHT_ARROW 4
+#define KEY_NOTHING 0
+#define KEY_RETURN 1
+#define KEY_LEFT 2
+#define KEY_RIGHT 4
 
 struct termios old_attr;
 
@@ -26,34 +26,43 @@ void handle_signal(int sig)
     exit(0);
 }
 
+// Rough and buggy.
 uint8_t get_input()
 {
-    uint8_t buf[INPUT_BUF_SIZE];
-    ssize_t bytes = 0;
+    int bytes = 0;
 
     if (ioctl(STDIN_FILENO, FIONREAD, &bytes) == -1 || bytes == 0)
     {
         return 0;
     }
 
-    if (bytes > INPUT_BUF_SIZE)
-        bytes = INPUT_BUF_SIZE;
+    uint8_t k = 0, pk = 0, ppk = 0, result = KEY_NOTHING;
 
-    if (read(STDIN_FILENO, &buf, bytes) <= 0)
-        return 0;
-
-    if (buf[0] == '\n')
-        return KEY_ENTER;
-
-    if (buf[0] == '\033' && buf[1] == '[')
+    for (int i = 0; i < bytes; i++)
     {
-        if (buf[2] == 'C')
-            return KEY_RIGHT_ARROW;
-        if (buf[2] == 'D')
-            return KEY_LEFT_ARROW;
+        ppk = pk;
+        pk = k;
+
+        if (read(STDIN_FILENO, &k, 1) <= 0)
+            return result;
+
+        if (ppk == '\033' && pk == '[')
+        {
+            if (k == 'C')
+                result = KEY_RIGHT;
+            if (k == 'D')
+                result = KEY_LEFT;
+        }
+
+        if (k == 'a' || k == 'h')
+            result = KEY_LEFT;
+        if (k == 'd' || k == 'l')
+            result = KEY_RIGHT;
+        if (k == '\n' || k == '\r')
+            result = KEY_RETURN;
     }
 
-    return 0;
+    return result;
 }
 
 void cursor_absx_rely(int16_t x, int16_t dy)
@@ -124,11 +133,11 @@ _:
 
         uint8_t input = get_input();
         m = 0;
-        if (input == KEY_LEFT_ARROW)
+        if (input == KEY_LEFT)
         {
             m = -1;
         }
-        else if (input == KEY_RIGHT_ARROW)
+        else if (input == KEY_RIGHT)
         {
             m = 1;
         }
@@ -148,7 +157,7 @@ _:
         g = a[w % 11];
     }
     printf("\n%g meters!", w * .1 - 1.1);
-    while (get_input() != KEY_ENTER)
+    while (get_input() != KEY_RETURN)
         sleep_ms(10);
     goto _;
 }
