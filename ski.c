@@ -110,54 +110,74 @@ int main()
     printf("\033[?25l");
 
 _:
-    int16_t s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
+    int16_t columns = 72, left = 1, width = 70, distance = 11, sign = 0, x = 36, boundaries[11][2], *boundary = *boundaries,
+            gain = -1;
 
-    while (w--)
+    while (distance--)
         printf("\n");
     srand((int)time(0));
 
-    while (++w < 12 || g[1] >= o && *g < o)
+    while (++distance < 12 || boundary[1] >= x && boundary[0] < x)
     {
-        O(k);
+        O(left);
         printf("O");
-        for (m = i; m--;)
-            printf("%c", w % 100 ? ' ' : '-');
+        for (int16_t j = width; j--;)
+            printf("%c", distance % 100 ? ' ' : '-');
         printf("O");
-        O(s - k - i);
-        if (w % 10 == 0)
-            printf(" %i", w / 10);
+        O(columns - left - width);
+        if (distance % 10 == 0)
+            printf(" %i", distance / 10);
         cursor_save();
-        cursor_absx_rely(o - 1, 11);
+        cursor_absx_rely(x - 1, 11);
         printf(". .");
         cursor_restore();
         printf("\n");
 
         uint8_t input = get_input();
-        m = 0;
+        int16_t dx = 0;
         if (input == KEY_LEFT)
         {
-            m = -1;
+            dx = -1;
         }
         else if (input == KEY_RIGHT)
         {
-            m = 1;
+            dx = 1;
         }
-        o += m;
+        x += dx;
 
         cursor_save();
-        cursor_absx_rely(o - 1, 11);
-        printf(m ? m < 0 ? "/^/" : "\\^\\" : "|^|");
-        *g++ = k;
-        *g = i + k;
+        cursor_absx_rely(x - 1, 11);
+        printf(dx ? (dx < 0 ? "/^/" : "\\^\\") : "|^|");
+        *boundary++ = left;
+        *boundary = width + left;
         cursor_restore();
-        h = k < 1 ? 1 : s <= k + i ? -1 : !(rand() % (50)) ? !(rand() % (2)) * 2 - 1 : h;
-        k += !(rand() % (2)) * h;
-        sleep_ms(w < 99 ? 50 - w / 3 : 16);
-        !(rand() % (5)) ? e = i < -25 * e * !(rand() % (i - 15)) || 25 < i * e && !(rand() % (35 - i)) ? -e : e,
-                          k -= e * (!(rand() % (2)) * k || s < k + i + e), i += e : 1;
-        g = a[w % 11];
+
+        if (left < 1)
+        {
+            sign = 1;
+        }
+        else if (columns <= left + width)
+        {
+            sign = -1;
+        }
+        else
+        {
+            sign = rand() % 50 ? sign : !(rand() % 2) * 2 - 1;
+        }
+        left += !(rand() % 2) * sign;
+        sleep_ms(distance < 99 ? 50 - distance / 3 : 16);
+        if (!(rand() % 5))
+        {
+            if (width < -25 * gain * !(rand() % (width - 15)) || 25 < width * gain && !(rand() % (35 - width)))
+            {
+                gain = -gain;
+            }
+            left -= gain * (!(rand() % (2)) * left || columns < left + width + gain);
+            width += gain;
+        }
+        boundary = boundaries[distance % 11];
     }
-    printf("\n%g meters!", w * .1 - 1.1);
+    printf("\n%g meters!", distance * .1 - 1.1);
     while (get_input() != KEY_RETURN)
         sleep_ms(10);
     goto _;
