@@ -72,12 +72,12 @@ void cursor_absx_rely(int16_t x, int16_t dy)
 
 void cursor_save()
 {
-    printf("\033[s");
+    printf("\0337");
 }
 
 void cursor_restore()
 {
-    printf("\033[u");
+    printf("\0338");
 }
 
 void sleep_ms(int32_t ms)
