@@ -94,8 +94,6 @@ void O(int _)
 
 int main()
 {
-_:
-    int16_t s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
     struct termios new_attr;
 
     atexit(clean_up);
@@ -110,6 +108,9 @@ _:
 
     // Hide the cursor.
     printf("\033[?25l");
+
+_:
+    int16_t s = 72, k = 1, i = 70, w = 11, h = 0, o = 36, a[11][2], *g = *a, m, e = -1;
 
     while (w--)
         printf("\n");
