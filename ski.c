@@ -122,9 +122,18 @@ int main()
     // Hide the cursor.
     printf("\033[?25l");
 
+    int16_t columns, left, width, distance, sign, x, gain;
+    int16_t boundaries[11][2], *boundary;
+
 _:
-    int16_t columns = 72, left = 1, width = 70, distance = 11, sign = 0, x = 36, gain = -1;
-    int16_t boundaries[11][2], *boundary = *boundaries;
+    columns = 72;
+    left = 1;
+    width = 70;
+    distance = 1;
+    sign = 0;
+    x = 32;
+    gain = -1;
+    boundary = *boundaries;
 
     while (distance--)
         printf("\n");
