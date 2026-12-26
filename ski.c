@@ -36,6 +36,8 @@ void update_input()
 
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
+
+    uint8_t prev_pressed_key = pressed_key;
     uint64_t millis = ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 
     if (millis - last_updated >= KEY_HOLD_TIME)
@@ -44,35 +46,38 @@ void update_input()
         last_updated = millis;
     }
 
-    if (ioctl(STDIN_FILENO, FIONREAD, &bytes) == -1 || bytes == 0)
+    if (ioctl(STDIN_FILENO, FIONREAD, &bytes) > -1 && bytes > 0)
     {
-        return;
+        uint8_t k = 0, pk = 0, ppk = 0;
+
+        for (int i = 0; i < bytes; i++)
+        {
+            ppk = pk;
+            pk = k;
+
+            if (read(STDIN_FILENO, &k, 1) <= 0)
+                return;
+
+            if (ppk == '\033' && (pk == '[' || pk == 'O'))
+            {
+                if (k == 'C')
+                    pressed_key = KEY_RIGHT;
+                if (k == 'D')
+                    pressed_key = KEY_LEFT;
+            }
+
+            if (k == 'a' || k == 'h')
+                pressed_key = KEY_LEFT;
+            if (k == 'd' || k == 'l')
+                pressed_key = KEY_RIGHT;
+            if (k == '\n' || k == '\r')
+                pressed_key = KEY_RETURN;
+        }
     }
 
-    uint8_t k = 0, pk = 0, ppk = 0;
-
-    for (int i = 0; i < bytes; i++)
+    if (pressed_key != prev_pressed_key)
     {
-        ppk = pk;
-        pk = k;
-
-        if (read(STDIN_FILENO, &k, 1) <= 0)
-            return;
-
-        if (ppk == '\033' && (pk == '[' || pk == 'O'))
-        {
-            if (k == 'C')
-                pressed_key = KEY_RIGHT;
-            if (k == 'D')
-                pressed_key = KEY_LEFT;
-        }
-
-        if (k == 'a' || k == 'h')
-            pressed_key = KEY_LEFT;
-        if (k == 'd' || k == 'l')
-            pressed_key = KEY_RIGHT;
-        if (k == '\n' || k == '\r')
-            pressed_key = KEY_RETURN;
+        last_updated = millis;
     }
 }
 
